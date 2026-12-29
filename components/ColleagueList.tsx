@@ -1,31 +1,33 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { List, Loader, Text } from '@mantine/core';
+import { List, Loader, Text } from "@mantine/core";
+import { useEffect, useState } from "react";
 
 type Colleague = { uid: number; firstname: string; lastname: string };
 
-// Asks the Express API for the colleagues, which reads them from Postgres.
 export default function ColleagueList() {
   const [colleagues, setColleagues] = useState<Colleague[] | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    async function loadColleagues() {
+    const handleColleagues = async () => {
       try {
-        const response = await fetch('/api/colleagues');
-        const responseBody = await response.json();
-        if (!response.ok) throw new Error(responseBody.error ?? `Request failed: ${response.status}`);
-        setColleagues(responseBody.colleagues);
+        const response = await fetch("/api/colleagues");
+        if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+        const data = await response.json();
+        setColleagues(data.colleagues);
       } catch (error) {
-        setErrorMessage((error as Error).message);
+        console.error(error);
+        setErrorMessage("Could not load colleagues");
       }
-    }
-    loadColleagues();
+    };
+
+    handleColleagues();
   }, []);
 
   if (errorMessage) return <Text c="red">{errorMessage}</Text>;
   if (!colleagues) return <Loader />;
+
   return (
     <List>
       {colleagues.map((colleague) => (
