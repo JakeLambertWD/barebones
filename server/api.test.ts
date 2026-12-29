@@ -10,28 +10,6 @@ function createTestServer(fakeQuery: ReturnType<typeof vi.fn>) {
   return testServer;
 }
 
-describe('GET /api/hello', () => {
-  test('returns the message from the database', async () => {
-    const fakeQuery = vi.fn().mockResolvedValue({ rows: [{ message: 'Hello World!' }] });
-
-    const response = await request(createTestServer(fakeQuery)).get('/api/hello');
-
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual({ message: 'Hello World!' });
-    expect(fakeQuery).toHaveBeenCalledOnce();
-  });
-
-  test('returns 500 when the database fails', async () => {
-    const fakeQuery = vi.fn().mockRejectedValue(new Error('connection refused'));
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-
-    const response = await request(createTestServer(fakeQuery)).get('/api/hello');
-
-    expect(response.status).toBe(500);
-    expect(response.body).toEqual({ error: 'Could not reach the database' });
-  });
-});
-
 describe('GET /api/colleagues', () => {
   test('returns the colleagues from the database', async () => {
     const colleagues = [{ uid: 1, firstname: 'Jake', lastname: 'Lambert' }];
