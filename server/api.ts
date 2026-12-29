@@ -3,13 +3,10 @@ import type pg from "pg";
 
 type Colleague = { uid: number; firstname: string; lastname: string };
 
-// The Express API on its own, without Next, so tests can call it directly.
-// The database is passed in, so tests can hand it a fake one.
 export function createApi(database: Pick<pg.Pool, "query">) {
   const api = express.Router();
   api.use(express.json());
 
-  // GET /api/colleagues  ->  { "colleagues": [{ uid, firstname, lastname }, ...] }
   api.get("/colleagues", async (_request, response) => {
     try {
       const { rows } = await database.query<Colleague>(
