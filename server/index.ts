@@ -1,7 +1,6 @@
 import express from 'express';
 import next from 'next';
-import { createApi } from './api';
-import { getDatabase } from './database';
+import apiRouter from './api';
 
 // Load .env before anything reads process.env (built into Node, no dotenv needed).
 try {
@@ -21,7 +20,7 @@ await nextApp.prepare();
 const server = express();
 
 // Express handles everything under /api ...
-server.use('/api', createApi(getDatabase()));
+server.use('/api', apiRouter);
 
 // ... and Next.js handles every other request (pages, assets, hot reload).
 server.all('/{*path}', (request, response) => handleNextRequest(request, response));
