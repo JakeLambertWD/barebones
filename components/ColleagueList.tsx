@@ -1,9 +1,8 @@
 "use client";
 
-import { List, Loader, Text } from "@mantine/core";
+import type { Colleague } from "@/types/colleague";
+import { Loader, Table, Text } from "@mantine/core";
 import { useEffect, useState } from "react";
-
-type Colleague = { uid: number; firstname: string; lastname: string };
 
 export default function ColleagueList() {
   const [colleagues, setColleagues] = useState<Colleague[] | null>(null);
@@ -16,6 +15,7 @@ export default function ColleagueList() {
         if (!response.ok) throw new Error(`Request failed: ${response.status}`);
         const data = await response.json();
         setColleagues(data.colleagues);
+        console.log(data.colleagues);
       } catch (error) {
         console.error(error);
         setErrorMessage("Could not load colleagues");
@@ -29,12 +29,27 @@ export default function ColleagueList() {
   if (!colleagues) return <Loader />;
 
   return (
-    <List>
-      {colleagues.map((colleague) => (
-        <List.Item key={colleague.uid}>
-          {colleague.firstname} {colleague.lastname}
-        </List.Item>
-      ))}
-    </List>
+    <Table>
+      <Table.Thead>
+        <Table.Tr>
+          <Table.Th>First name</Table.Th>
+          <Table.Th>Last name</Table.Th>
+          <Table.Th>Job title</Table.Th>
+          <Table.Th>Team</Table.Th>
+          <Table.Th>Email</Table.Th>
+        </Table.Tr>
+      </Table.Thead>
+      <Table.Tbody>
+        {colleagues.map((colleague) => (
+          <Table.Tr key={colleague.uid}>
+            <Table.Td>{colleague.firstname}</Table.Td>
+            <Table.Td>{colleague.lastname}</Table.Td>
+            <Table.Td>{colleague.jobtitle ?? "—"}</Table.Td>
+            <Table.Td>{colleague.team ?? "—"}</Table.Td>
+            <Table.Td>{colleague.email ?? "—"}</Table.Td>
+          </Table.Tr>
+        ))}
+      </Table.Tbody>
+    </Table>
   );
 }
