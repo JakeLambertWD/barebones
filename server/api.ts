@@ -8,7 +8,8 @@ router.use(express.json());
 
 router.get("/colleagues", async (_request, response) => {
   try {
-    const { rows } = await getDatabase().query<Colleague>(
+    const database = getDatabase();
+    const { rows } = await database.query<Colleague>(
       "SELECT uid, firstname, lastname FROM colleagues ORDER BY uid",
     );
     response.json({ colleagues: rows });
